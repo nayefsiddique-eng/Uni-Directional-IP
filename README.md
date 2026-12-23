@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/branding/obsidian-banner.svg" alt="AEGIS — Passive network security intelligence" width="100%"/>
+</p>
+
 # Aegis Traffic Intelligence Platform — Architecture & Technical Manual
 
 [![Python Version](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
