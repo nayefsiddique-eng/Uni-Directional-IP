@@ -1,191 +1,109 @@
 <p align="center">
-  <img src="docs/branding/obsidian-banner.svg" alt="AEGIS — Passive network security intelligence" width="100%"/>
+  <img src="assets/branding/banner.svg" alt="AEGIS TRAFFIC INTELLIGENCE — 1-WAY DATA DIODE NIDS" width="100%"/>
 </p>
 
-# Aegis Traffic Intelligence Platform — Architecture & Technical Manual
-
-[![Python Version](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-009688.svg)](https://fastapi.tiangolo.com/)
-[![Tests](https://img.shields.io/badge/tests-13%2F13%20passed-success.svg)]()
-[![Latency Target](https://img.shields.io/badge/latency-%3C%200.5ms%2Fflow-brightgreen.svg)]()
-[![Docker Stack](https://img.shields.io/badge/Docker-Multi--Container-blue.svg)](docker-compose.yml)
-
----
-
-<!-- portfolio-project-index -->
-## Engineering at a glance
-
-*Passive network intelligence · Flow analysis · Isolated monitoring*
-
-| Collect | Analyze | Visualize |
-| :--- | :--- | :--- |
-| Ingest passive packet or PCAP telemetry. [Source](src) | Extract flow features and evaluate behavioral signals. [Source](src) | Inspect threat intelligence through the SOC dashboard. [Source](run_demo.py) |
-
-**Explore the repository**
-
-[Source](src) · [Benchmarks](benchmarks) · [Tests](tests) · [Deployment configuration](docker-compose.yml) · [Configuration](config)
-
-**Verification and scope:** Use the [benchmarks](benchmarks) and [tests](tests) to inspect the software evaluation. Deployment behind a physical data diode requires separate hardware and environment validation.
+<p align="center">
+  <a href="#problem-statement">Problem</a> ·
+  <a href="#proposed-solution">Solution</a> ·
+  <a href="#core-capabilities">Capabilities</a> ·
+  <a href="#system-architecture">Architecture</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#testing--evaluation">Testing</a> ·
+  <a href="#security-considerations">Security</a>
+</p>
 
 ---
 
-## 1. Overview
+**AEGIS TRAFFIC INTELLIGENCE** — Passive traffic capture, multi-signal ML fusion & SOC dashboard downstream of a data diode.
 
-This repository contains the complete, production-grade implementation of the **Aegis Passive Network Security & Threat Intelligence Platform**. Designed to operate downstream of a **1-way Data Diode**, the system ingests raw network frames, extracts high-dimensional behavioral features, evaluates threats using multi-signal detection engines, computes rule-based feature attributions, and streams real-time threat intelligence to an interactive SOC Analyst Web Dashboard.
+## Working Product Showcase
+
+<p align="center">
+  <img src="assets/demos/demo.gif" alt="AEGIS TRAFFIC INTELLIGENCE Live Demonstration" width="92%"/>
+</p>
+
+| Live Detection | Mobile |
+| :---: | :---: |
+| ![Live Detection](assets/screenshots/live-detection.png) | ![Mobile](assets/screenshots/mobile.png) |
+
+| Overview |
+| :---: |
+| ![Overview](assets/screenshots/overview.png) |
 
 ---
 
-## 2. Full System Architecture
+## Problem Statement
 
-### Modular Integrated Architecture
+Air-gapped and critical-infrastructure enclaves behind 1-way hardware data diodes cannot run interactive active scanners and require passive, explainable traffic analysis.
+
+## Proposed Solution
+
+Aegis operates strictly downstream of a 1-way diode, reconstructing 5-tuple flows, extracting DNS/TLS/JA3 behavioral features, fusing 3 ML detectors with false-positive suppression, and streaming incidents to a live SOC dashboard.
+
+---
+
+## Core Capabilities
+
+- Passive PCAP/live packet capture with malformed packet resilience and 5-tuple flow aggregation
+- Multi-signal detection: supervised DDoS/scan classifiers, IsolationForest, and C2 periodicity detector
+- Feature attribution explainer layer and synthetic 6-category attack injector for SOC testing
+
+---
+
+## System Architecture
+
+<p align="center">
+  <img src="docs/architecture/system-architecture.svg" alt="AEGIS TRAFFIC INTELLIGENCE System Architecture" width="100%"/>
+</p>
+
 ```mermaid
-flowchart TD
-    subgraph ProtectedNetwork["Protected Network Zone"]
-        PN[Raw Network Traffic]
-    end
-
-    subgraph HardwareDiode["Hardware Isolation"]
-        DD["Data Diode (1-Way Hardware Transmitter)"]
-    end
-
-    subgraph IngestionSubsystem["Traffic & Data Engineering Subsystem"]
-        direction TB
-        PS["Passive Packet Sniffer (Live / PCAP)"]
-        MH["Malformed Packet Handler & Anomaly Logger"]
-        FA["5-Tuple Flow Aggregator"]
-        FE["Feature Extractor (Size, IAT, DNS, TLS/JA3, Fan-Out)"]
-        SAI["Synthetic Attack Injector (6 Attack Categories)"]
-    end
-
-    subgraph IntelligenceSubsystem["AI/ML & Threat Detection Intelligence"]
-        direction TB
-        SD["Supervised Heuristic Classifiers (DDoS, Scanning, Exfiltration)"]
-        UD["Unsupervised Isolation Forest (Zero-Day Anomalies)"]
-        SEQ["Sequence & Signal Detector (C2 & DGA/DNS)"]
-        EFE["Evidence Fusion Engine & Confidence Scorer"]
-        FAE["Feature Attribution Explainer Layer"]
-        FPS["False-Positive Suppression Tracker"]
-    end
-
-    subgraph PlatformSubsystem["Platform Delivery & SOC Dashboard"]
-        direction TB
-        API["FastAPI REST & WebSocket Streaming Server"]
-        DB[("SQLite Persistent Storage / Optional PostgreSQL")]
-        NEO[("In-Memory Topology Graph / Optional Neo4j")]
-        DASH["Interactive Dark-Mode SOC Analyst Dashboard"]
-        DC["Docker Compose Multi-Container Stack"]
-    end
-
-    PN --> DD
-    DD -->|Read-Only Frames| PS
-    SAI -->|Synthetic Attack PCAP / Stream| PS
-    
-    PS --> MH
-    MH --> FA
-    FA --> FE
-    
-    FE -->|FlowRecord Stream| SD
-    FE -->|FlowRecord Stream| UD
-    FE -->|FlowRecord Stream| SEQ
-    
-    SD --> EFE
-    UD --> EFE
-    SEQ --> EFE
-    
-    EFE --> FAE
-    EFE --> FPS
-    
-    FAE -->|Scored Incident| API
-    FPS -->|Suppression Audit| API
-    
-    API --> DB
-    API --> NEO
-    API -->|WebSocket /ws/live| DASH
+flowchart LR
+  Diode[1-Way Data Diode] --> Sniff[Passive Sniffer & Flow Agg]
+  Sniff --> FE[DNS / TLS / JA3 Features]
+  FE --> Fusion[Evidence Fusion + FP Suppression]
+  Fusion -->|WebSocket /ws/live| SOC[SOC Topology Dashboard]
 ```
 
 ---
 
-## 3. Subsystem Architecture & Ownership
+## Technology Stack
 
-### 🛡️ Traffic & Data Engineering Subsystem
-> **Scope:** *Passive ingestion, 5-tuple flow reconstruction, feature extraction engine, synthetic attack injector, public dataset normalizer.*
-
-### 🧠 AI/ML & Detection Intelligence Subsystem
-> **Scope:** *Supervised threat classification, Isolation Forest zero-day anomaly detection, C2 periodicity analysis, Evidence Fusion Engine, feature attribution explainer, false-positive suppression.*
-
-### 💻 Platform Delivery & SOC Dashboard Subsystem
-> **Scope:** *FastAPI REST API, WebSocket event broadcaster, persistent SQLite database default (with optional PostgreSQL & Neo4j graph connectors), interactive SOC Analyst Web Dashboard, Docker Compose orchestration.*
+Python 3.12+, FastAPI, Scapy, Scikit-Learn, WebSockets, Docker
 
 ---
 
-## 4. Key Endpoints & Interactive SOC Dashboard
+## Installation
 
-### FastAPI Endpoints
-* `GET /`: Serves the interactive dark-mode Web Dashboard.
-* `GET /api/v1/health`: Returns system health, pipeline status, and active WebSockets.
-* `GET /api/v1/stats`: Returns processed flow count, incident metrics, and suppression stats.
-* `GET /api/v1/incidents`: Fetches recent feature-attributed threat incidents.
-* `GET /api/v1/topology`: Returns network host graph nodes and attack edges.
-* `POST /api/v1/inject-attack?category=...`: Triggers live synthetic attack injection across all 6 categories (`ddos`, `c2_beaconing`, `dga_dns_tunneling`, `malware_tls`, `port_scan`, `data_exfiltration`).
-* `WebSocket /ws/live`: Live stream broadcasting flow metrics and scored incidents.
-
----
-
-## 5. Quick Start & Execution Guide
-
-### Installation & Setup
 ```bash
-# Clone the repository
 git clone https://github.com/nayefsiddique-eng/Uni-Directional-IP.git
-cd Uni-Directional-IP
-
-# Install dependencies (includes scapy, fastapi, uvicorn, scikit-learn, websockets, httpx)
-pip install -r requirements.txt
+cd Uni-Directional-IP && pip install -r requirements.txt
+python -m uvicorn src.platform.api_server:app --host 127.0.0.1 --port 8000
 ```
 
-### Launch FastAPI Server & SOC Web Dashboard
-```bash
-python -m uvicorn src.platform.api_server:app --host 0.0.0.0 --port 8000
-```
-Open **`http://localhost:8000`** in your browser to view the interactive SOC Analyst Dashboard.
+See [`.env.example`](.env.example) for required environment variables and [`CONTRIBUTING.md`](CONTRIBUTING.md) for development guidelines.
 
-### Run One-Click Interactive Demo
-```bash
-python run_demo.py
-```
+## API & Interactive Documentation
 
-### Run 100% Automated Test Suite
-```bash
-pytest -v
-```
-
-### Launch Multi-Container Docker Stack
-```bash
-docker-compose up --build
-```
+When running locally, interactive OpenAPI / Swagger documentation is served at `http://127.0.0.1:8000/docs`.
 
 ---
 
-## 6. Verification Results
+## Testing & Evaluation
 
-```text
-============================= test session starts =============================
-platform win32 -- Python 3.12.8, pytest-9.1.1, pluggy-1.6.0
-collected 13 items
+- **Automated Suite:** `13/13` `pytest -v` tests passing across packet capture, CICIDS loader, DNS entropy, evidence fusion, attack injector, and FastAPI endpoints.
 
-tests/test_capture.py::test_pcap_read_and_passive_sniff PASSED           [  7%]
-tests/test_datasets.py::test_cicids_dataset_loader PASSED                [ 15%]
-tests/test_features.py::test_dns_analyzer_entropy_and_tunneling PASSED   [ 23%]
-tests/test_features.py::test_flow_aggregation_and_features PASSED        [ 30%]
-tests/test_fusion_explain.py::test_evidence_fusion_engine PASSED         [ 38%]
-tests/test_injector.py::test_synthetic_injector_all_categories PASSED    [ 46%]
-tests/test_malformed.py::test_malformed_packet_resilience PASSED         [ 53%]
-tests/test_ml_detectors.py::test_supervised_detector_ddos_and_portscan PASSED [ 61%]
-tests/test_ml_detectors.py::test_sequence_detector_c2_and_dns PASSED     [ 69%]
-tests/test_ml_detectors.py::test_unsupervised_detector PASSED            [ 76%]
-tests/test_platform_api.py::test_api_health PASSED                       [ 84%]
-tests/test_platform_api.py::test_api_stats PASSED                        [ 92%]
-tests/test_platform_api.py::test_inject_attack_endpoint PASSED           [100%]
+---
 
-================== 13 passed in 104.88s (0:01:44) ==================
-```
+## Security Considerations
+
+Designed for read-only passive ingestion downstream of hardware isolation; synthetic attack injection endpoints should remain disabled or authenticated in production.
+
+See [`SECURITY.md`](SECURITY.md) for vulnerability reporting and disclosure practices.
+
+## Known Limitations
+
+Default SQLite persistence and in-memory topology graph target single-node evaluation.
+
+## Roadmap
+
+- Native PostgreSQL/Neo4j persistence connectors for multi-enclave deployments
