@@ -12,6 +12,23 @@
 
 ---
 
+<!-- portfolio-project-index -->
+## Engineering at a glance
+
+*Passive network intelligence · Flow analysis · Isolated monitoring*
+
+| Collect | Analyze | Visualize |
+| :--- | :--- | :--- |
+| Ingest passive packet or PCAP telemetry. [Source](src) | Extract flow features and evaluate behavioral signals. [Source](src) | Inspect threat intelligence through the SOC dashboard. [Source](run_demo.py) |
+
+**Explore the repository**
+
+[Source](src) · [Benchmarks](benchmarks) · [Tests](tests) · [Deployment configuration](docker-compose.yml) · [Configuration](config)
+
+**Verification and scope:** Use the [benchmarks](benchmarks) and [tests](tests) to inspect the software evaluation. Deployment behind a physical data diode requires separate hardware and environment validation.
+
+---
+
 ## 1. Overview
 
 This repository contains the complete, production-grade implementation of the **Aegis Passive Network Security & Threat Intelligence Platform**. Designed to operate downstream of a **1-way Data Diode**, the system ingests raw network frames, extracts high-dimensional behavioral features, evaluates threats using multi-signal detection engines, computes rule-based feature attributions, and streams real-time threat intelligence to an interactive SOC Analyst Web Dashboard.
